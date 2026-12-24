@@ -1,0 +1,21 @@
+# Build output
+bin/
+obj/
+publish/
+*.pdb
+
+# IDE and user files
+.vs/
+.vscode/
+.idea/
+*.user
+*.suo
+
+# Local tool settings and logs
+.claude/
+*.log
+*.csv
+
+# OS
+Thumbs.db
+desktop.ini

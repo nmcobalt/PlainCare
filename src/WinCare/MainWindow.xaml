@@ -1,0 +1,509 @@
+<Window x:Class="WinCare.MainWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:ui="clr-namespace:WinCare.UI"
+        Title="WinCare" Width="1100" Height="750" MinWidth="900" MinHeight="600"
+        WindowStartupLocation="CenterScreen"
+        Background="{StaticResource BgBrush}"
+        Foreground="{StaticResource TextBrush}"
+        FontFamily="Segoe UI Variable Text, Segoe UI" FontSize="13"
+        Language="el-GR" UseLayoutRounding="True" SnapsToDevicePixels="True">
+    <Window.TaskbarItemInfo>
+        <TaskbarItemInfo x:Name="TaskbarInfo"/>
+    </Window.TaskbarItemInfo>
+    <Grid>
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="*"/>
+            <RowDefinition Height="Auto"/>
+        </Grid.RowDefinitions>
+
+        <!-- ===== Header ===== -->
+        <StackPanel Grid.Row="0" Margin="28,18,28,6" Orientation="Horizontal">
+            <TextBlock Text="WinCare" FontSize="24" FontWeight="SemiBold"/>
+            <TextBlock Text="ασφαλής φροντίδα για τα Windows σου" Style="{StaticResource Muted}"
+                       FontSize="13" VerticalAlignment="Bottom" Margin="14,0,0,4"/>
+        </StackPanel>
+
+        <!-- ===== Tabs ===== -->
+        <TabControl x:Name="MainTabs" Grid.Row="1" SelectionChanged="MainTabs_SelectionChanged">
+
+            <!-- ============ 1. Health ============ -->
+            <TabItem x:Name="HealthTab" Header="Υγεία">
+                <ScrollViewer VerticalScrollBarVisibility="Auto">
+                    <StackPanel Margin="28,18,28,24">
+
+                        <Grid Margin="0,0,0,12">
+                            <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                                <TextBlock Text="Κατάσταση συστήματος" Style="{StaticResource SectionTitle}"/>
+                                <TextBlock x:Name="HealthStamp" Style="{StaticResource Muted}"
+                                           Margin="14,0,0,0" VerticalAlignment="Center"
+                                           Text="Αυτόματη ανανέωση κάθε 10 δευτ."/>
+                            </StackPanel>
+                            <Button x:Name="HealthRefreshButton" Content="Ανανέωση" HorizontalAlignment="Right"
+                                    Style="{StaticResource AccentButton}" Click="HealthRefresh_Click"/>
+                        </Grid>
+
+                        <UniformGrid Columns="3" Margin="-6,0,-6,0">
+                            <!-- Commit -->
+                            <Border Style="{StaticResource Card}" Margin="6">
+                                <StackPanel>
+                                    <TextBlock Text="Commit (εικονική μνήμη)" Style="{StaticResource CardTitle}"/>
+                                    <TextBlock x:Name="CommitValue" Text="—" Style="{StaticResource CardValue}"/>
+                                    <ProgressBar x:Name="CommitBar" Style="{StaticResource Bar}"/>
+                                    <TextBlock x:Name="CommitSub" Text=" " Style="{StaticResource Muted}" Margin="0,6,0,0"/>
+                                </StackPanel>
+                            </Border>
+                            <!-- RAM -->
+                            <Border Style="{StaticResource Card}" Margin="6">
+                                <StackPanel>
+                                    <TextBlock Text="Διαθέσιμη RAM" Style="{StaticResource CardTitle}"/>
+                                    <TextBlock x:Name="RamValue" Text="—" Style="{StaticResource CardValue}"/>
+                                    <ProgressBar x:Name="RamBar" Style="{StaticResource Bar}"/>
+                                    <TextBlock x:Name="RamSub" Text=" " Style="{StaticResource Muted}" Margin="0,6,0,0"/>
+                                </StackPanel>
+                            </Border>
+                            <!-- Nonpaged pool -->
+                            <Border Style="{StaticResource Card}" Margin="6">
+                                <StackPanel>
+                                    <TextBlock Text="Nonpaged pool" Style="{StaticResource CardTitle}"/>
+                                    <TextBlock x:Name="NonPagedValue" Text="—" Style="{StaticResource CardValue}"/>
+                                    <TextBlock Text="μνήμη που κρατούν οι drivers" Style="{StaticResource Muted}"/>
+                                    <TextBlock x:Name="NonPagedSub" Text=" " Style="{StaticResource Muted}" Margin="0,6,0,0"/>
+                                </StackPanel>
+                            </Border>
+                            <!-- Explorer -->
+                            <Border Style="{StaticResource Card}" Margin="6">
+                                <StackPanel>
+                                    <TextBlock Text="Explorer" Style="{StaticResource CardTitle}"/>
+                                    <TextBlock x:Name="ExplorerValue" Text="—" Style="{StaticResource CardValue}"/>
+                                    <TextBlock x:Name="ExplorerSub1" Text=" " Style="{StaticResource Muted}"/>
+                                    <TextBlock x:Name="ExplorerSub2" Text=" " Style="{StaticResource Muted}" Margin="0,2,0,0"/>
+                                </StackPanel>
+                            </Border>
+                            <!-- Uptime -->
+                            <Border Style="{StaticResource Card}" Margin="6">
+                                <StackPanel>
+                                    <TextBlock Text="Uptime" Style="{StaticResource CardTitle}"/>
+                                    <TextBlock x:Name="UptimeValue" Text="—" Style="{StaticResource CardValue}"/>
+                                    <TextBlock x:Name="UptimeSub" Text=" " Style="{StaticResource Muted}"/>
+                                </StackPanel>
+                            </Border>
+                            <!-- System -->
+                            <Border Style="{StaticResource Card}" Margin="6">
+                                <StackPanel>
+                                    <TextBlock Text="Σύστημα" Style="{StaticResource CardTitle}"/>
+                                    <TextBlock x:Name="SystemValue" Text="—" Style="{StaticResource CardValue}"/>
+                                    <TextBlock x:Name="SystemSub1" Text=" " Style="{StaticResource Muted}"/>
+                                    <TextBlock x:Name="SystemSub2" Text=" " Style="{StaticResource Muted}" Margin="0,2,0,0"/>
+                                </StackPanel>
+                            </Border>
+                        </UniformGrid>
+
+                        <!-- Warnings -->
+                        <Border Style="{StaticResource Card}" Margin="0,12,0,0">
+                            <StackPanel>
+                                <TextBlock Text="Προειδοποιήσεις" Style="{StaticResource SectionTitle}" Margin="0,0,0,8"/>
+                                <ItemsControl x:Name="WarningsList">
+                                    <ItemsControl.ItemTemplate>
+                                        <DataTemplate>
+                                            <Grid Margin="0,5">
+                                                <Grid.ColumnDefinitions>
+                                                    <ColumnDefinition Width="Auto"/>
+                                                    <ColumnDefinition Width="*"/>
+                                                </Grid.ColumnDefinitions>
+                                                <Border Width="24" Height="24" CornerRadius="12" Background="{Binding Fill}"
+                                                        VerticalAlignment="Top" Margin="0,1,12,0">
+                                                    <TextBlock Text="{Binding Glyph}" Foreground="White" FontWeight="Bold"
+                                                               HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                                                </Border>
+                                                <StackPanel Grid.Column="1">
+                                                    <TextBlock Text="{Binding Message}" TextWrapping="Wrap" FontWeight="SemiBold"/>
+                                                    <TextBlock Text="{Binding Suggestion}" Style="{StaticResource Muted}"
+                                                               Visibility="{Binding SuggestionVisibility}" Margin="0,2,0,0"/>
+                                                </StackPanel>
+                                            </Grid>
+                                        </DataTemplate>
+                                    </ItemsControl.ItemTemplate>
+                                </ItemsControl>
+                            </StackPanel>
+                        </Border>
+
+                        <!-- Explorer history -->
+                        <Border Style="{StaticResource Card}" Margin="0,12,0,0">
+                            <StackPanel>
+                                <Grid>
+                                    <TextBlock Text="Παρακολούθηση Explorer (handles)" Style="{StaticResource SectionTitle}"
+                                               VerticalAlignment="Center"/>
+                                    <ToggleButton x:Name="ExplorerWeekToggle" Content="7 ημέρες" HorizontalAlignment="Right"
+                                                  Style="{StaticResource PillToggle}" Click="ExplorerWeek_Click"
+                                                  ToolTip="Εναλλαγή ανάμεσα σε 24 ώρες και 7 ημέρες"/>
+                                </Grid>
+                                <TextBlock x:Name="ExplorerTrendText" Style="{StaticResource Muted}" FontSize="13" Margin="0,4,0,8"
+                                           Text="Συλλογή μετρήσεων…"/>
+                                <ui:HistoryChart x:Name="ExplorerHistoryChart" Height="190"/>
+                                <TextBlock Style="{StaticResource Muted}" Margin="0,6,0,0"
+                                           Text="Μία μέτρηση το λεπτό όσο το WinCare είναι ανοιχτό, ακόμη και ελαχιστοποιημένο. Κενό στη γραμμή: το WinCare ήταν κλειστό ή ο Explorer ξεκίνησε ξανά."/>
+                            </StackPanel>
+                        </Border>
+
+                        <!-- Driver memory history -->
+                        <Border Style="{StaticResource Card}" Margin="0,12,0,0">
+                            <StackPanel>
+                                <Grid>
+                                    <TextBlock Text="Μνήμη drivers (nonpaged pool, MB)" Style="{StaticResource SectionTitle}"
+                                               VerticalAlignment="Center"/>
+                                    <ToggleButton x:Name="DriverWeekToggle" Content="7 ημέρες" HorizontalAlignment="Right"
+                                                  Style="{StaticResource PillToggle}" Click="DriverWeek_Click"
+                                                  ToolTip="Εναλλαγή ανάμεσα σε 24 ώρες και 7 ημέρες"/>
+                                </Grid>
+                                <TextBlock x:Name="DriverTrendText" Style="{StaticResource Muted}" FontSize="13" Margin="0,4,0,8"
+                                           Text="Συλλογή μετρήσεων…"/>
+                                <ui:HistoryChart x:Name="DriverHistoryChart" Height="190"/>
+                                <TextBlock x:Name="DriverOwnersText" TextWrapping="Wrap" Margin="0,8,0,0"/>
+                                <TextBlock Style="{StaticResource Muted}" Margin="0,4,0,0"
+                                           Text="Μία μέτρηση κάθε 10 λεπτά όσο το WinCare είναι ανοιχτό. Τα ποσά ανά εταιρεία είναι εκτίμηση. Προειδοποίηση βγαίνει όταν η μνήμη ανεβαίνει σταθερά για ώρες."/>
+                            </StackPanel>
+                        </Border>
+
+                        <!-- Top groups -->
+                        <Border Style="{StaticResource Card}" Margin="0,12,0,0">
+                            <StackPanel>
+                                <TextBlock Text="Διεργασίες ανά ομάδα (κατά μνήμη)" Style="{StaticResource SectionTitle}" Margin="0,0,0,8"/>
+                                <DataGrid x:Name="GroupsGrid" ScrollViewer.VerticalScrollBarVisibility="Disabled"
+                                          ScrollViewer.HorizontalScrollBarVisibility="Disabled"
+                                          PreviewMouseWheel="ForwardWheel">
+                                    <DataGrid.Columns>
+                                        <DataGridTextColumn Header="Ομάδα" Width="*" Binding="{Binding Name, Mode=OneWay}"
+                                                            ElementStyle="{StaticResource CellTrim}"/>
+                                        <DataGridTextColumn Header="Πλήθος" Width="110" Binding="{Binding Count, Mode=OneWay}"
+                                                            ElementStyle="{StaticResource CellRight}"/>
+                                        <DataGridTextColumn Header="Private μνήμη" Width="160" SortMemberPath="PrivateBytes"
+                                                            Binding="{Binding PrivateBytes, Mode=OneWay, Converter={StaticResource Bytes}}"
+                                                            ElementStyle="{StaticResource CellRight}"/>
+                                    </DataGrid.Columns>
+                                </DataGrid>
+                            </StackPanel>
+                        </Border>
+                    </StackPanel>
+                </ScrollViewer>
+            </TabItem>
+
+            <!-- ============ 2. Actions ============ -->
+            <TabItem x:Name="ActionsTab" Header="Ενέργειες">
+                <ScrollViewer VerticalScrollBarVisibility="Auto">
+                    <StackPanel Margin="28,18,28,24">
+
+                        <!-- Restart Explorer -->
+                        <Border Style="{StaticResource Card}">
+                            <Grid>
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="*"/>
+                                    <ColumnDefinition Width="Auto"/>
+                                </Grid.ColumnDefinitions>
+                                <StackPanel Margin="0,0,16,0">
+                                    <TextBlock Text="Restart Explorer" Style="{StaticResource SectionTitle}"/>
+                                    <TextBlock Style="{StaticResource Muted}" FontSize="13" Margin="0,4,0,0"
+                                               Text="Κλείνει και ξανανοίγει τη γραμμή εργασιών και τα παράθυρα του File Explorer. Ακίνδυνο· τα ανοιχτά παράθυρα φακέλων κλείνουν."/>
+                                    <TextBlock x:Name="ExplorerResult" Margin="0,8,0,0" TextWrapping="Wrap"
+                                               Foreground="{StaticResource OkBrush}" Visibility="Collapsed"/>
+                                </StackPanel>
+                                <Button x:Name="RestartExplorerButton" Grid.Column="1" Content="Restart Explorer"
+                                        VerticalAlignment="Top" Click="RestartExplorer_Click"/>
+                            </Grid>
+                        </Border>
+
+                        <!-- Heavy process groups -->
+                        <Border Style="{StaticResource Card}" Margin="0,14,0,0">
+                            <StackPanel>
+                                <Grid>
+                                    <TextBlock Text="Βαριές ομάδες διεργασιών" Style="{StaticResource SectionTitle}"
+                                               VerticalAlignment="Center"/>
+                                    <StackPanel Orientation="Horizontal" HorizontalAlignment="Right">
+                                        <Button x:Name="ScanTreesButton" Content="Σάρωση" Style="{StaticResource AccentButton}"
+                                                Click="ScanTrees_Click"/>
+                                        <Button x:Name="EndTreeButton" Content="Τερμάτισε την επιλεγμένη ομάδα"
+                                                Style="{StaticResource DangerButton}" Margin="10,0,0,0"
+                                                Click="EndTree_Click"/>
+                                    </StackPanel>
+                                </Grid>
+                                <TextBlock Style="{StaticResource Muted}" FontSize="13" Margin="0,6,0,10"
+                                           Text="Π.χ. παλιές συνεδρίες Claude Code και οι MCP servers τους (node, uv, python). Τίποτα δεν κλείνει χωρίς επιβεβαίωση."/>
+                                <Border BorderBrush="{StaticResource LineBrush}" BorderThickness="1" CornerRadius="6">
+                                    <DataGrid x:Name="TreesGrid" MinHeight="90"
+                                              ScrollViewer.VerticalScrollBarVisibility="Disabled"
+                                              ScrollViewer.HorizontalScrollBarVisibility="Auto"
+                                              PreviewMouseWheel="ForwardWheel"
+                                              SelectionChanged="TreesGrid_SelectionChanged">
+                                        <DataGrid.Columns>
+                                            <DataGridTextColumn Header="Διεργασία" Width="130" Binding="{Binding RootName, Mode=OneWay}"
+                                                                ElementStyle="{StaticResource CellTrim}"/>
+                                            <DataGridTextColumn Header="Γονέας" Width="130" Binding="{Binding ParentName, Mode=OneWay}"
+                                                                ElementStyle="{StaticResource CellTrim}"/>
+                                            <DataGridTextColumn Header="Διεργασίες" Width="95" Binding="{Binding ProcessCount, Mode=OneWay}"
+                                                                ElementStyle="{StaticResource CellRight}"/>
+                                            <DataGridTextColumn Header="Private μνήμη" Width="120" SortMemberPath="TotalPrivateBytes"
+                                                                Binding="{Binding TotalPrivateBytes, Mode=OneWay, Converter={StaticResource Bytes}}"
+                                                                ElementStyle="{StaticResource CellRight}"/>
+                                            <DataGridTextColumn Header="Ξεκίνησε" Width="130"
+                                                                Binding="{Binding RootStartTime, Mode=OneWay, StringFormat='{}{0:dd/MM/yyyy HH:mm}'}"
+                                                                ElementStyle="{StaticResource CellTrim}"/>
+                                            <DataGridTextColumn Header="Θυγατρικές" Width="*" MinWidth="180"
+                                                                Binding="{Binding ChildSummary, Mode=OneWay}"
+                                                                ElementStyle="{StaticResource CellTrim}"/>
+                                        </DataGrid.Columns>
+                                    </DataGrid>
+                                </Border>
+                                <TextBlock x:Name="TreesInfo" Style="{StaticResource Muted}" Margin="0,8,0,0"
+                                           Text="Πάτα «Σάρωση» για να βρεις ομάδες διεργασιών που κρατούν πάνω από 300 MB."/>
+                            </StackPanel>
+                        </Border>
+                    </StackPanel>
+                </ScrollViewer>
+            </TabItem>
+
+            <!-- ============ 2b. Node localhost servers ============ -->
+            <TabItem x:Name="NodeTab" Header="Localhost (Node)">
+                <Grid Margin="28,18,28,18">
+                    <Grid.RowDefinitions>
+                        <RowDefinition Height="Auto"/>
+                        <RowDefinition Height="*"/>
+                        <RowDefinition Height="Auto"/>
+                    </Grid.RowDefinitions>
+                    <Grid Margin="0,0,0,12">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="*"/>
+                            <ColumnDefinition Width="Auto"/>
+                        </Grid.ColumnDefinitions>
+                        <TextBlock Style="{StaticResource Muted}" FontSize="13" VerticalAlignment="Center" Margin="0,0,16,0"
+                                   TextWrapping="Wrap"
+                                   Text="Όλα τα node.exe που ακούνε σε θύρα (dev servers, MCP servers κ.λπ.). Επίλεξε ένα ή περισσότερα (Ctrl/Shift) για να τα κλείσεις. Τίποτα δεν κλείνει χωρίς επιβεβαίωση."/>
+                        <StackPanel Grid.Column="1" Orientation="Horizontal">
+                            <Button x:Name="NodeRefreshButton" Content="Ανανέωση" Style="{StaticResource AccentButton}"
+                                    Click="NodeRefresh_Click"/>
+                            <Button x:Name="NodeOpenButton" Content="Άνοιγμα στον browser" Margin="10,0,0,0"
+                                    Click="NodeOpen_Click"/>
+                            <Button x:Name="NodeStopButton" Content="Κλείσιμο επιλεγμένων"
+                                    Style="{StaticResource DangerButton}" Margin="10,0,0,0" Click="NodeStop_Click"/>
+                            <Button x:Name="NodeStopAllButton" Content="Κλείσιμο όλων"
+                                    Style="{StaticResource DangerButton}" Margin="10,0,0,0" Click="NodeStopAll_Click"/>
+                        </StackPanel>
+                    </Grid>
+                    <Border Grid.Row="1" Style="{StaticResource Card}" Padding="0">
+                        <DataGrid x:Name="NodeGrid" Background="Transparent" RowBackground="Transparent"
+                                  SelectionMode="Extended" SelectionChanged="NodeGrid_SelectionChanged"
+                                  MouseDoubleClick="NodeGrid_MouseDoubleClick">
+                            <DataGrid.Columns>
+                                <DataGridTextColumn Header="Θύρα" Width="80" SortMemberPath="FirstPort"
+                                                    Binding="{Binding PortsText, Mode=OneWay}" ElementStyle="{StaticResource CellTrim}"/>
+                                <DataGridTextColumn Header="Τι είναι" Width="200" Binding="{Binding Kind, Mode=OneWay}"
+                                                    ElementStyle="{StaticResource CellTrim}"/>
+                                <DataGridTextColumn Header="Project" Width="160" Binding="{Binding Project, Mode=OneWay}"
+                                                    ElementStyle="{StaticResource CellTrim}"/>
+                                <DataGridTextColumn Header="Ξεκίνησε με" Width="*" MinWidth="160" Binding="{Binding LaunchedWith, Mode=OneWay}"
+                                                    ElementStyle="{StaticResource CellTrim}"/>
+                                <DataGridTextColumn Header="Από" Width="150" Binding="{Binding Host, Mode=OneWay}"
+                                                    ElementStyle="{StaticResource CellTrim}"/>
+                                <DataGridTextColumn Header="Πρόσβαση" Width="105" Binding="{Binding ExposureText, Mode=OneWay}"
+                                                    ElementStyle="{StaticResource CellTrim}"/>
+                                <DataGridTextColumn Header="Μνήμη" Width="85" SortMemberPath="TreePrivateBytes"
+                                                    Binding="{Binding TreePrivateBytes, Mode=OneWay, Converter={StaticResource Bytes}}"
+                                                    ElementStyle="{StaticResource CellRight}"/>
+                                <DataGridTextColumn Header="Ξεκίνησε" Width="115"
+                                                    Binding="{Binding StartTime, Mode=OneWay, StringFormat='{}{0:dd/MM HH:mm}'}"
+                                                    ElementStyle="{StaticResource CellTrim}"/>
+                            </DataGrid.Columns>
+                        </DataGrid>
+                    </Border>
+                    <StackPanel Grid.Row="2" Margin="0,10,0,0">
+                        <TextBlock x:Name="NodeInfo" Style="{StaticResource Muted}" TextWrapping="Wrap"
+                                   Text="Πάτα «Ανανέωση» για να δεις τους node servers."/>
+                        <TextBox x:Name="NodeDetails" Margin="0,6,0,0" IsReadOnly="True" TextWrapping="Wrap"
+                                 BorderThickness="0" Background="Transparent" FontFamily="Cascadia Mono, Consolas"
+                                 FontSize="12" Visibility="Collapsed"/>
+                    </StackPanel>
+                </Grid>
+            </TabItem>
+
+            <!-- ============ 3. Cleanup ============ -->
+            <TabItem x:Name="CleanupTab" Header="Καθαρισμός">
+                <Grid Margin="28,18,28,18">
+                    <Grid.RowDefinitions>
+                        <RowDefinition Height="Auto"/>
+                        <RowDefinition Height="*"/>
+                    </Grid.RowDefinitions>
+
+                    <Border Style="{StaticResource Card}" Margin="0,0,0,12" Padding="16,12">
+                        <Grid>
+                            <StackPanel x:Name="DaysPanel" Orientation="Horizontal" HorizontalAlignment="Left"
+                                        VerticalAlignment="Center">
+                                <TextBlock Text="Μόνο αρχεία παλαιότερα από" VerticalAlignment="Center"/>
+                                <Border BorderBrush="#D1D5DB" BorderThickness="1" CornerRadius="6" Background="White"
+                                        Margin="10,0" Padding="2">
+                                    <StackPanel Orientation="Horizontal">
+                                        <TextBox x:Name="DaysBox" Width="46" MaxLength="3" BorderThickness="0"
+                                                 TextAlignment="Center" VerticalContentAlignment="Center"
+                                                 Padding="0,4" Background="Transparent"
+                                                 PreviewTextInput="DaysBox_PreviewTextInput"
+                                                 TextChanged="DaysBox_TextChanged" LostFocus="DaysBox_LostFocus"/>
+                                        <StackPanel VerticalAlignment="Center">
+                                            <RepeatButton Style="{StaticResource StepButton}" Content="▲" FontSize="7"
+                                                          Click="DaysUp_Click" ToolTip="Περισσότερες ημέρες"/>
+                                            <RepeatButton Style="{StaticResource StepButton}" Content="▼" FontSize="7"
+                                                          Click="DaysDown_Click" ToolTip="Λιγότερες ημέρες"/>
+                                        </StackPanel>
+                                    </StackPanel>
+                                </Border>
+                                <TextBlock Text="ημέρες  (0–365)" VerticalAlignment="Center" Foreground="{StaticResource MutedBrush}"/>
+                            </StackPanel>
+                            <StackPanel Orientation="Horizontal" HorizontalAlignment="Right">
+                                <Button x:Name="ScanCleanupButton" Content="Σάρωση (χωρίς αλλαγές)"
+                                        Style="{StaticResource AccentButton}" Click="ScanCleanup_Click"/>
+                                <Button x:Name="CleanButton" Content="Καθαρισμός επιλεγμένων"
+                                        Style="{StaticResource DangerButton}" Margin="10,0,0,0" Click="Clean_Click"/>
+                            </StackPanel>
+                        </Grid>
+                    </Border>
+
+                    <ScrollViewer Grid.Row="1" VerticalScrollBarVisibility="Auto">
+                        <ItemsControl x:Name="CleanupList" Margin="0,0,4,0">
+                            <ItemsControl.ItemTemplate>
+                                <DataTemplate>
+                                    <Border Style="{StaticResource Card}" Margin="0,0,0,10" Padding="14,12">
+                                        <Grid>
+                                            <Grid.ColumnDefinitions>
+                                                <ColumnDefinition Width="Auto"/>
+                                                <ColumnDefinition Width="*"/>
+                                                <ColumnDefinition Width="Auto"/>
+                                            </Grid.ColumnDefinitions>
+                                            <CheckBox Grid.Column="0" IsChecked="{Binding IsChecked, Mode=TwoWay}"
+                                                      VerticalAlignment="Top" Margin="0,4,14,0"/>
+                                            <StackPanel Grid.Column="1">
+                                                <StackPanel Orientation="Horizontal">
+                                                    <TextBlock Text="{Binding Title}" FontWeight="SemiBold" FontSize="14"
+                                                               VerticalAlignment="Center"/>
+                                                    <Border Style="{StaticResource Badge}" Background="#FEF3C7" Margin="10,0,0,0"
+                                                            Visibility="{Binding RequiresAdmin, Converter={StaticResource BoolVis}}">
+                                                        <TextBlock Text="admin" FontSize="11" FontWeight="SemiBold" Foreground="#92400E"/>
+                                                    </Border>
+                                                    <Border Style="{StaticResource Badge}" Background="#EEF2F6" Margin="8,0,0,0"
+                                                            Visibility="{Binding IsExternalTool, Converter={StaticResource BoolVis}}">
+                                                        <TextBlock Text="εξωτερικό εργαλείο" FontSize="11" Foreground="{StaticResource MutedBrush}"/>
+                                                    </Border>
+                                                </StackPanel>
+                                                <TextBlock Text="{Binding Description}" Style="{StaticResource Muted}"
+                                                           FontSize="13" Margin="0,3,0,0"/>
+                                                <TextBlock Text="{Binding PreviewText}" Margin="0,8,0,0" TextWrapping="Wrap"
+                                                           Foreground="{StaticResource AccentBrush}" FontWeight="SemiBold"
+                                                           Visibility="{Binding HasPreviewText, Converter={StaticResource BoolVis}}"/>
+                                                <TextBlock Text="{Binding ResultText}" Margin="0,4,0,0" TextWrapping="Wrap"
+                                                           Foreground="{StaticResource OkBrush}"
+                                                           Visibility="{Binding HasResultText, Converter={StaticResource BoolVis}}"/>
+                                                <TextBox Text="{Binding FilesText, Mode=OneWay}" IsReadOnly="True" Margin="0,8,0,0"
+                                                         MaxHeight="180" FontFamily="Consolas" FontSize="11"
+                                                         TextWrapping="NoWrap" AcceptsReturn="True"
+                                                         VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Auto"
+                                                         Background="#F8F9FB" BorderBrush="{StaticResource LineBrush}" Padding="6"
+                                                         Visibility="{Binding FilesVisible, Converter={StaticResource BoolVis}}"/>
+                                            </StackPanel>
+                                            <ToggleButton Grid.Column="2" Content="Λίστα αρχείων" Style="{StaticResource PillToggle}"
+                                                          IsChecked="{Binding ShowFiles, Mode=TwoWay}" VerticalAlignment="Top"
+                                                          Margin="12,0,0,0"
+                                                          Visibility="{Binding CanShowFiles, Converter={StaticResource BoolVis}}"/>
+                                        </Grid>
+                                    </Border>
+                                </DataTemplate>
+                            </ItemsControl.ItemTemplate>
+                        </ItemsControl>
+                    </ScrollViewer>
+                </Grid>
+            </TabItem>
+
+            <!-- ============ 4. Startup ============ -->
+            <TabItem x:Name="StartupTab" Header="Startup">
+                <Grid Margin="28,18,28,18">
+                    <Grid.RowDefinitions>
+                        <RowDefinition Height="Auto"/>
+                        <RowDefinition Height="*"/>
+                    </Grid.RowDefinitions>
+                    <Grid Margin="0,0,0,12">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="*"/>
+                            <ColumnDefinition Width="Auto"/>
+                        </Grid.ColumnDefinitions>
+                        <TextBlock Style="{StaticResource Muted}" FontSize="13" VerticalAlignment="Center" Margin="0,0,16,0"
+                                   Text="Ίδιος μηχανισμός με τη Διαχείριση Εργασιών → Εφαρμογές εκκίνησης. Τίποτα δεν διαγράφεται· ξανανοίγει με ένα κλικ."/>
+                        <Button x:Name="StartupRefreshButton" Grid.Column="1" Content="Ανανέωση"
+                                Style="{StaticResource AccentButton}" Click="StartupRefresh_Click"/>
+                    </Grid>
+                    <Border Grid.Row="1" Style="{StaticResource Card}" Padding="0">
+                        <DataGrid x:Name="StartupGrid" Background="Transparent" RowBackground="Transparent">
+                            <DataGrid.Columns>
+                                <DataGridTemplateColumn Header="Ενεργό" Width="80" SortMemberPath="Enabled">
+                                    <DataGridTemplateColumn.CellTemplate>
+                                        <DataTemplate>
+                                            <CheckBox IsChecked="{Binding Enabled, Mode=TwoWay}" HorizontalAlignment="Left"
+                                                      IsEnabled="{Binding CanToggle, Mode=OneWay}"
+                                                      VerticalAlignment="Center" Click="StartupToggle_Click"/>
+                                        </DataTemplate>
+                                    </DataGridTemplateColumn.CellTemplate>
+                                </DataGridTemplateColumn>
+                                <DataGridTextColumn Header="Όνομα" Width="220" Binding="{Binding Name, Mode=OneWay}"
+                                                    ElementStyle="{StaticResource CellTrim}"/>
+                                <DataGridTextColumn Header="Πηγή" Width="200" Binding="{Binding SourceLabel, Mode=OneWay}"
+                                                    ElementStyle="{StaticResource CellTrim}"/>
+                                <DataGridTextColumn Header="Εντολή" Width="*" MinWidth="200" Binding="{Binding Command, Mode=OneWay}"
+                                                    ElementStyle="{StaticResource CellTrim}"/>
+                                <DataGridTemplateColumn Header="Σημειώσεις" Width="150" SortMemberPath="RequiresAdmin">
+                                    <DataGridTemplateColumn.CellTemplate>
+                                        <DataTemplate>
+                                            <StackPanel Orientation="Horizontal">
+                                                <Border Style="{StaticResource Badge}" Background="#FEF3C7" Margin="0,0,4,0"
+                                                        Visibility="{Binding RequiresAdmin, Converter={StaticResource BoolVis}}">
+                                                    <TextBlock Text="admin" FontSize="11" FontWeight="SemiBold" Foreground="#92400E"/>
+                                                </Border>
+                                                <Border Style="{StaticResource Badge}" Background="#DCFCE7"
+                                                        ToolTip="Λογισμικό ασφαλείας: δεν αλλάζει από εδώ."
+                                                        Visibility="{Binding IsSecurity, Converter={StaticResource BoolVis}}">
+                                                    <TextBlock Text="ασφάλεια" FontSize="11" FontWeight="SemiBold" Foreground="#166534"/>
+                                                </Border>
+                                            </StackPanel>
+                                        </DataTemplate>
+                                    </DataGridTemplateColumn.CellTemplate>
+                                </DataGridTemplateColumn>
+                            </DataGrid.Columns>
+                        </DataGrid>
+                    </Border>
+                </Grid>
+            </TabItem>
+        </TabControl>
+
+        <!-- ===== Status bar ===== -->
+        <Border Grid.Row="2" Background="White" BorderBrush="{StaticResource LineBrush}" BorderThickness="0,1,0,0"
+                Padding="20,8">
+            <Grid>
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="*"/>
+                    <ColumnDefinition Width="Auto"/>
+                    <ColumnDefinition Width="Auto"/>
+                </Grid.ColumnDefinitions>
+
+                <StackPanel Orientation="Horizontal">
+                    <ProgressBar x:Name="BusyBar" IsIndeterminate="True" Width="90" Height="4" Visibility="Collapsed"
+                                 Margin="0,0,12,0" VerticalAlignment="Center"/>
+                    <TextBlock x:Name="StatusText" Text="Έτοιμο." VerticalAlignment="Center" TextTrimming="CharacterEllipsis"/>
+                </StackPanel>
+
+                <TextBlock Grid.Column="1" VerticalAlignment="Center" Margin="16,0" MaxWidth="420"
+                           TextTrimming="CharacterEllipsis" FontSize="12">
+                    <Hyperlink x:Name="LogLink" Click="LogLink_Click" Foreground="{StaticResource AccentBrush}"><Run x:Name="LogRun" Text="Log:"/></Hyperlink>
+                </TextBlock>
+
+                <Border x:Name="AdminBadge" Grid.Column="2" Style="{StaticResource Badge}" Background="#EEF2F6" Padding="10,2">
+                    <TextBlock x:Name="AdminText" Text="Χρήστης" FontSize="12" FontWeight="SemiBold"
+                               Foreground="{StaticResource MutedBrush}"/>
+                </Border>
+            </Grid>
+        </Border>
+    </Grid>
+</Window>
