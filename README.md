@@ -6,6 +6,12 @@ It is for PCs that get slow after a few days without a restart. It shows what is
 
 > The interface is in **Greek** for now.
 
+## Download
+
+Get `PlainCare.exe` from the [latest release](https://github.com/nmcobalt/PlainCare/releases/latest) and double-click it. There is nothing to install. It is made for 64-bit Windows 11.
+
+The file is not code-signed, so Windows may show "Windows protected your PC". If you downloaded it from this page, choose **More info**, then **Run anyway**. You can also build it yourself, as shown below.
+
 ## What it does
 
 | Tab | What you get |
@@ -44,13 +50,17 @@ cd PlainCare
 dotnet run --project src/PlainCare -c Release
 ```
 
-To make a single `PlainCare.exe` in the `publish` folder:
+To make a small `PlainCare.exe` in the `publish` folder:
 
 ```powershell
 dotnet publish src/PlainCare/PlainCare.csproj -c Release -r win-x64 --self-contained false -p:PublishSingleFile=true -p:DebugType=None -o publish
 ```
 
-That file needs the .NET 8 Desktop Runtime on the PC where it runs.
+That file needs the .NET 8 Desktop Runtime on the PC where it runs. To make the larger release file, which needs nothing else:
+
+```powershell
+dotnet publish src/PlainCare/PlainCare.csproj -c Release -r win-x64 --self-contained true -p:PublishSingleFile=true -p:IncludeNativeLibrariesForSelfExtract=true -p:EnableCompressionInSingleFile=true -p:DebugType=None -o release
+```
 
 ## How it is built
 

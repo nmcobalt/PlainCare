@@ -2,6 +2,7 @@
 bin/
 obj/
 publish/
+release/
 *.pdb
 
 # IDE and user files
