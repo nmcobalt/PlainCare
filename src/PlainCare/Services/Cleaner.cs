@@ -1,7 +1,7 @@
 using System.Diagnostics;
 using System.IO;
 
-namespace WinCare.Services;
+namespace PlainCare.Services;
 
 /// <summary>
 /// Two-step cleanup: Preview lists exactly what would go; Execute deletes only files from that list,

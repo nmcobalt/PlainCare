@@ -1,15 +1,15 @@
 using System.IO;
 using System.Text;
 
-namespace WinCare;
+namespace PlainCare;
 
-/// <summary>Append-only log of every action that changed something. %LOCALAPPDATA%\WinCare\actions.log</summary>
+/// <summary>Append-only log of every action that changed something. %LOCALAPPDATA%\PlainCare\actions.log</summary>
 public static class ActionLog
 {
     private static readonly object Gate = new();
 
     public static string LogPath { get; } = Path.Combine(
-        Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "WinCare", "actions.log");
+        Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "PlainCare", "actions.log");
 
     public static void Write(string action, string details)
     {

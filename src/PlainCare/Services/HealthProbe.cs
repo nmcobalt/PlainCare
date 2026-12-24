@@ -1,6 +1,6 @@
 using System.Diagnostics;
 
-namespace WinCare.Services;
+namespace PlainCare.Services;
 
 /// <summary>Read-only snapshot of system health. Changes nothing.</summary>
 public sealed class HealthProbe

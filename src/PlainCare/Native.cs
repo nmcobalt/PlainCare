@@ -1,6 +1,6 @@
 using System.Runtime.InteropServices;
 
-namespace WinCare;
+namespace PlainCare;
 
 /// <summary>Thin Win32 wrappers. Read-only except SHEmptyRecycleBin.</summary>
 internal static class Native

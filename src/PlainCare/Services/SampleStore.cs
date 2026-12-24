@@ -1,7 +1,7 @@
 using System.IO;
 using System.Text;
 
-namespace WinCare.Services;
+namespace PlainCare.Services;
 
 /// <summary>Timed readings in a text file, one per line, kept for two weeks. File trouble never stops the app.</summary>
 public sealed class SampleStore<T> where T : class

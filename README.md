@@ -4,7 +4,7 @@ A small, transparent Windows health and cleanup tool. No telemetry, no third-par
 
 It is for PCs that get slow after a few days without a restart. It shows what is using the memory, and offers a few safe actions.
 
-> The app window is called **WinCare**, and its interface is in **Greek** for now.
+> The interface is in **Greek** for now.
 
 ## What it does
 
@@ -23,7 +23,7 @@ It is for PCs that get slow after a few days without a restart. It shows what is
 - **Careful deletes.** It only deletes files inside the target folder that are older than the number of days you set. It never follows links, and it skips files in use.
 - **Protected processes.** Windows processes and common security software are never offered for ending.
 - **Reversible startup changes.** Startup entries are switched off, not deleted. Known security software cannot be switched off here.
-- **Logged.** Every change is written to `%LOCALAPPDATA%\WinCare\actions.log`.
+- **Logged.** Every change is written to `%LOCALAPPDATA%\PlainCare\actions.log`.
 - **Runs as a normal user.** Only DISM and machine-wide startup entries need administrator rights.
 
 Emptying the Recycle Bin and deleting files cannot be undone.
@@ -32,7 +32,7 @@ It does not clean the registry, "boost" RAM, disable services, or change your an
 
 ## Privacy
 
-The app sends nothing anywhere. It keeps its log and chart history in `%LOCALAPPDATA%\WinCare`. The log can include the command lines of Node servers you stopped, so look through it before you share it.
+The app sends nothing anywhere. It keeps its log and chart history in `%LOCALAPPDATA%\PlainCare`. The log can include the command lines of Node servers you stopped, so look through it before you share it.
 
 ## Build and run
 
@@ -41,20 +41,20 @@ You need Windows 11 (64-bit) and the [.NET 8 SDK](https://dotnet.microsoft.com/d
 ```powershell
 git clone https://github.com/nmcobalt/PlainCare.git
 cd PlainCare
-dotnet run --project src/WinCare -c Release
+dotnet run --project src/PlainCare -c Release
 ```
 
-To make a single `WinCare.exe` in the `publish` folder:
+To make a single `PlainCare.exe` in the `publish` folder:
 
 ```powershell
-dotnet publish src/WinCare/WinCare.csproj -c Release -r win-x64 --self-contained false -p:PublishSingleFile=true -p:DebugType=None -o publish
+dotnet publish src/PlainCare/PlainCare.csproj -c Release -r win-x64 --self-contained false -p:PublishSingleFile=true -p:DebugType=None -o publish
 ```
 
 That file needs the .NET 8 Desktop Runtime on the PC where it runs.
 
 ## How it is built
 
-C# and WPF on .NET 8, using only the .NET libraries and Windows APIs. There are no NuGet packages. The code is in [`src/WinCare`](src/WinCare), and each feature has its own file under `Services`.
+C# and WPF on .NET 8, using only the .NET libraries and Windows APIs. There are no NuGet packages. The code is in [`src/PlainCare`](src/PlainCare), and each feature has its own file under `Services`.
 
 The amounts of driver memory per company are estimates. The app looks for each memory tag inside the installed driver files.
 

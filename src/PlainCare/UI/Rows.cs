@@ -3,7 +3,7 @@ using System.Runtime.CompilerServices;
 using System.Windows;
 using System.Windows.Media;
 
-namespace WinCare.UI;
+namespace PlainCare.UI;
 
 public abstract class ObservableBase : INotifyPropertyChanged
 {
@@ -161,7 +161,7 @@ public sealed class StartupRow : ObservableBase
     public string Name => Entry.Name;
     public string Command => Entry.Command;
     public bool RequiresAdmin => Entry.RequiresAdmin;
-    public bool IsSecurity => WinCare.Services.StartupManager.IsSecuritySoftware(Entry);
+    public bool IsSecurity => PlainCare.Services.StartupManager.IsSecuritySoftware(Entry);
     public bool CanToggle => !IsSecurity;
 
     public string SourceLabel => Entry.Source switch

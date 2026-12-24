@@ -1,8 +1,8 @@
-<Window x:Class="WinCare.MainWindow"
+<Window x:Class="PlainCare.MainWindow"
         xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
-        xmlns:ui="clr-namespace:WinCare.UI"
-        Title="WinCare" Width="1100" Height="750" MinWidth="900" MinHeight="600"
+        xmlns:ui="clr-namespace:PlainCare.UI"
+        Title="PlainCare" Width="1100" Height="750" MinWidth="900" MinHeight="600"
         WindowStartupLocation="CenterScreen"
         Background="{StaticResource BgBrush}"
         Foreground="{StaticResource TextBrush}"
@@ -20,7 +20,7 @@
 
         <!-- ===== Header ===== -->
         <StackPanel Grid.Row="0" Margin="28,18,28,6" Orientation="Horizontal">
-            <TextBlock Text="WinCare" FontSize="24" FontWeight="SemiBold"/>
+            <TextBlock Text="PlainCare" FontSize="24" FontWeight="SemiBold"/>
             <TextBlock Text="ασφαλής φροντίδα για τα Windows σου" Style="{StaticResource Muted}"
                        FontSize="13" VerticalAlignment="Bottom" Margin="14,0,0,4"/>
         </StackPanel>
@@ -143,7 +143,7 @@
                                            Text="Συλλογή μετρήσεων…"/>
                                 <ui:HistoryChart x:Name="ExplorerHistoryChart" Height="190"/>
                                 <TextBlock Style="{StaticResource Muted}" Margin="0,6,0,0"
-                                           Text="Μία μέτρηση το λεπτό όσο το WinCare είναι ανοιχτό, ακόμη και ελαχιστοποιημένο. Κενό στη γραμμή: το WinCare ήταν κλειστό ή ο Explorer ξεκίνησε ξανά."/>
+                                           Text="Μία μέτρηση το λεπτό όσο το PlainCare είναι ανοιχτό, ακόμη και ελαχιστοποιημένο. Κενό στη γραμμή: το PlainCare ήταν κλειστό ή ο Explorer ξεκίνησε ξανά."/>
                             </StackPanel>
                         </Border>
 
@@ -162,7 +162,7 @@
                                 <ui:HistoryChart x:Name="DriverHistoryChart" Height="190"/>
                                 <TextBlock x:Name="DriverOwnersText" TextWrapping="Wrap" Margin="0,8,0,0"/>
                                 <TextBlock Style="{StaticResource Muted}" Margin="0,4,0,0"
-                                           Text="Μία μέτρηση κάθε 10 λεπτά όσο το WinCare είναι ανοιχτό. Τα ποσά ανά εταιρεία είναι εκτίμηση. Προειδοποίηση βγαίνει όταν η μνήμη ανεβαίνει σταθερά για ώρες."/>
+                                           Text="Μία μέτρηση κάθε 10 λεπτά όσο το PlainCare είναι ανοιχτό. Τα ποσά ανά εταιρεία είναι εκτίμηση. Προειδοποίηση βγαίνει όταν η μνήμη ανεβαίνει σταθερά για ώρες."/>
                             </StackPanel>
                         </Border>
 

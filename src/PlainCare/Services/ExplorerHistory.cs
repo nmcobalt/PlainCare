@@ -1,6 +1,6 @@
 using System.Globalization;
 
-namespace WinCare.Services;
+namespace PlainCare.Services;
 
 /// <summary>One reading of the shell's explorer.exe. Times are local.</summary>
 public sealed record ExplorerSample(DateTime Time, int Pid, DateTime StartTime, int Handles, long PrivateBytes, int Threads)
@@ -16,14 +16,14 @@ public enum ExplorerLevel { Normal, Approaching, High }
 public sealed record ExplorerTrend(ExplorerLevel Level, double? HandlesPerHour, TimeSpan? TimeToLimit);
 
 /// <summary>
-/// Keeps Explorer readings of the last days in %LOCALAPPDATA%\WinCare\explorer-history.csv and
-/// works out where they are heading. Records only while WinCare is open. Changes nothing in Explorer.
+/// Keeps Explorer readings of the last days in %LOCALAPPDATA%\PlainCare\explorer-history.csv and
+/// works out where they are heading. Records only while PlainCare is open. Changes nothing in Explorer.
 /// </summary>
 public sealed class ExplorerHistory
 {
     public const int HandleLimit = HealthProbe.ExplorerHandlesCritical;
     public static readonly TimeSpan SampleInterval = TimeSpan.FromMinutes(1);
-    /// <summary>A longer silence than this means WinCare was closed: the chart shows a gap.</summary>
+    /// <summary>A longer silence than this means PlainCare was closed: the chart shows a gap.</summary>
     public static readonly TimeSpan MaxGap = TimeSpan.FromMinutes(5);
 
     private static readonly TimeSpan TrendWindow = TimeSpan.FromHours(1);

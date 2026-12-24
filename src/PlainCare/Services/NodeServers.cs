@@ -2,7 +2,7 @@ using System.Diagnostics;
 using System.IO;
 using System.Text.Json;
 
-namespace WinCare.Services;
+namespace PlainCare.Services;
 
 /// <summary>
 /// Finds node.exe processes that listen on a TCP port and says what each one is.

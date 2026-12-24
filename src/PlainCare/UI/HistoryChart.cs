@@ -3,7 +3,7 @@ using System.Windows;
 using System.Windows.Input;
 using System.Windows.Media;
 
-namespace WinCare.UI;
+namespace PlainCare.UI;
 
 /// <param name="JoinsPrevious">False where the line must break: a restart, or no readings for a while.</param>
 /// <param name="Tip">Text of the box under the mouse.</param>

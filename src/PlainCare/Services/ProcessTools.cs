@@ -1,7 +1,7 @@
 using System.Diagnostics;
 using System.Security.Principal;
 
-namespace WinCare.Services;
+namespace PlainCare.Services;
 
 /// <summary>
 /// Restart Explorer and end a process tree the user picked. Nothing here runs on its own:
@@ -18,7 +18,7 @@ public static class ProcessTools
         "runtimebroker", "audiodg", "spoolsv", "searchindexer", "wudfhost", "dllhost", "taskhostw",
         "msmpeng", "nissrv", "securityhealthservice", "securityhealthsystray", "mpdefendercoreservice",
         "bdservicehost", "bdagent", "bdredline", "vsserv", "bdntwrk", "epsecurityservice", "epprotectedservice",
-        "wincare",
+        "plaincare",
     };
 
     public static bool IsElevated

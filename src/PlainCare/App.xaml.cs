@@ -1,6 +1,6 @@
 using System.Windows;
 
-namespace WinCare;
+namespace PlainCare;
 
 public partial class App : Application
 {

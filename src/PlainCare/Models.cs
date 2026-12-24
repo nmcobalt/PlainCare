@@ -1,4 +1,4 @@
-namespace WinCare;
+namespace PlainCare;
 
 public enum Severity { Ok, Info, Warning, Critical }
 

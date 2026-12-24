@@ -2,7 +2,7 @@ using System.IO;
 using System.Security;
 using Microsoft.Win32;
 
-namespace WinCare.Services;
+namespace PlainCare.Services;
 
 /// <summary>
 /// Startup apps on/off through the StartupApproved keys (same as Task Manager).

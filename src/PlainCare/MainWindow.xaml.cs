@@ -9,10 +9,10 @@ using System.Windows.Input;
 using System.Windows.Media;
 using System.Windows.Shell;
 using System.Windows.Threading;
-using WinCare.Services;
-using WinCare.UI;
+using PlainCare.Services;
+using PlainCare.UI;
 
-namespace WinCare;
+namespace PlainCare;
 
 public partial class MainWindow : Window
 {
@@ -354,7 +354,7 @@ public partial class MainWindow : Window
         }
     }
 
-    /// <summary>The taskbar button turns yellow or red, so it is seen while WinCare is minimized.</summary>
+    /// <summary>The taskbar button turns yellow or red, so it is seen while PlainCare is minimized.</summary>
     private void ShowTaskbarState()
     {
         TaskbarInfo.ProgressValue = 1;

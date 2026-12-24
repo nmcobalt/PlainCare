@@ -4,7 +4,7 @@ using System.IO;
 using System.Text;
 using Microsoft.Win32;
 
-namespace WinCare.Services;
+namespace PlainCare.Services;
 
 /// <summary>Nonpaged pool at one moment: the total and the bytes per pool tag (only tags of 2 MB or more).</summary>
 public sealed record DriverMemorySample(DateTime Time, DateTime BootTime, long TotalBytes, IReadOnlyDictionary<string, long> Tags)
@@ -19,7 +19,7 @@ public sealed record DriverMemoryTrend(bool SteadyGrowth, double? BytesPerHour, 
 
 /// <summary>
 /// History of the memory held by drivers (nonpaged pool), to tell a leak from a pool that is simply large.
-/// Records only while WinCare is open. Read-only for the system.
+/// Records only while PlainCare is open. Read-only for the system.
 /// </summary>
 public sealed class DriverMemoryHistory
 {
@@ -68,7 +68,7 @@ public sealed class DriverMemoryHistory
             recent.Where(s => s.Time >= from + third && s.Time < from + 2 * third).ToList(),
             recent.Where(s => s.Time >= from + 2 * third).ToList(),
         };
-        if (parts.Any(p => p.Count < 3)) return none;   // WinCare was closed for part of the time
+        if (parts.Any(p => p.Count < 3)) return none;   // PlainCare was closed for part of the time
 
         long a = Median(parts[0].Select(s => s.TotalBytes)), b = Median(parts[1].Select(s => s.TotalBytes)), c = Median(parts[2].Select(s => s.TotalBytes));
         double perHour = (c - a) / (2 * third).TotalHours;

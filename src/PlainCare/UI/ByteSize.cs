@@ -1,7 +1,7 @@
 using System.Globalization;
 using System.Windows.Data;
 
-namespace WinCare.UI;
+namespace PlainCare.UI;
 
 /// <summary>Human-readable byte sizes ("1,9 GB") in Greek number formatting.</summary>
 public static class ByteSize

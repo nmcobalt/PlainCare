@@ -5,7 +5,7 @@ VisualStudioVersion = 17.0.31903.59
 MinimumVisualStudioVersion = 10.0.40219.1
 Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "src", "src", "{E0871BF1-791E-48F9-A866-66046C22713B}"
 EndProject
-Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "WinCare", "src\WinCare\WinCare.csproj", "{AC709FCC-BF1A-4D67-A85A-7C0DB6A76E0E}"
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "PlainCare", "src\PlainCare\PlainCare.csproj", "{AC709FCC-BF1A-4D67-A85A-7C0DB6A76E0E}"
 EndProject
 Global
 	GlobalSection(SolutionConfigurationPlatforms) = preSolution
