@@ -40,6 +40,30 @@ public sealed class WarningRow
         string.IsNullOrWhiteSpace(Suggestion) ? Visibility.Collapsed : Visibility.Visible;
 }
 
+/// <summary>One application in the memory window. Share is relative to the heaviest one.</summary>
+public sealed class MemoryAppRow
+{
+    public MemoryAppRow(MemoryApp app, double share, ImageSource? icon)
+    {
+        App = app;
+        Share = share;
+        Icon = icon;
+    }
+
+    public MemoryApp App { get; }
+    public double Share { get; }
+    public ImageSource? Icon { get; }
+    public string Memory => ByteSize.Format(App.PrivateBytes);
+    public string Details => $"{App.ProcessName} · {Processes(App.ProcessCount)}" + (App.WindowCount == 0 ? " · στο παρασκήνιο" + (App.ExePath is null ? "" : " · " + App.ExePath) : "");
+    public bool IsExplorer => App.ProcessName.Equals("explorer", StringComparison.OrdinalIgnoreCase);
+    public bool CanClose => App.CloseBlocked is null;
+    public bool CanRestart => App.RestartBlocked is null;
+    public string CloseTip => App.CloseBlocked ?? "Κλείνει την εφαρμογή";
+    public string RestartTip => App.RestartBlocked ?? "Την κλείνει και την ανοίγει ξανά";
+
+    public static string Processes(int n) => n == 1 ? "1 διεργασία" : $"{n} διεργασίες";
+}
+
 /// <summary>One cleanup target in the Cleanup tab, with its checkbox, scan result and run result.</summary>
 public sealed class CleanupRow : ObservableBase
 {

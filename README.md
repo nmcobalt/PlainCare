@@ -16,7 +16,7 @@ The file is not code-signed, so Windows may show "Windows protected your PC". If
 
 | Tab | What you get |
 |---|---|
-| **Υγεία** (Health) | Committed memory, available RAM, driver memory (nonpaged pool), Explorer handles and uptime, with plain-language warnings. Charts of Explorer handles and driver memory for up to 7 days. |
+| **Υγεία** (Health) | Committed memory, available RAM, driver memory (nonpaged pool), Explorer handles and uptime, with plain-language warnings. Charts of Explorer handles and driver memory for up to 7 days. Click a memory card to see the 10 apps that use the most memory, and close or restart any of them. |
 | **Ενέργειες** (Actions) | Restart Explorer, or end a heavy process group that you pick from a list. |
 | **Localhost (Node)** | Every `node.exe` that listens on a port: what it is, its project, and which app started it. Open it in the browser or stop it. |
 | **Καθαρισμός** (Cleanup) | Old temp files, crash dumps, error reports, Recycle Bin, and the npm and uv caches. Also opens Windows Disk Cleanup and DISM component cleanup. |
@@ -26,11 +26,12 @@ The file is not code-signed, so Windows may show "Windows protected your PC". If
 
 - **Scan first.** Cleanup shows what it found before anything is deleted. For the file-based items you can see the file list.
 - **You confirm.** Cleaning, ending processes and restarting Explorer all ask first.
+- **Closes apps politely.** Closing an app is the same as pressing X, so it can ask you to save. If it stays open, PlainCare asks again before ending it by force.
 - **Careful deletes.** It only deletes files inside the target folder that are older than the number of days you set. It never follows links, and it skips files in use.
 - **Protected processes.** Windows processes and common security software are never offered for ending.
 - **Reversible startup changes.** Startup entries are switched off, not deleted. Known security software cannot be switched off here.
 - **Logged.** Every change is written to `%LOCALAPPDATA%\PlainCare\actions.log`.
-- **Runs as a normal user.** Only DISM and machine-wide startup entries need administrator rights.
+- **Runs as a normal user.** Only DISM and machine-wide startup entries need administrator rights. Apps that run as administrator cannot be closed from here.
 
 Emptying the Recycle Bin and deleting files cannot be undone.
 

@@ -46,23 +46,33 @@
 
                         <UniformGrid Columns="3" Margin="-6,0,-6,0">
                             <!-- Commit -->
-                            <Border Style="{StaticResource Card}" Margin="6">
+                            <Button Style="{StaticResource CardButton}" Margin="6" Click="Memory_Click"
+                                    ToolTip="Δες τις 10 εφαρμογές με την περισσότερη μνήμη">
                                 <StackPanel>
-                                    <TextBlock Text="Commit (εικονική μνήμη)" Style="{StaticResource CardTitle}"/>
+                                    <DockPanel>
+                                        <TextBlock DockPanel.Dock="Right" Text="Ποιες εφαρμογές ›" FontSize="12"
+                                                   Foreground="{StaticResource AccentBrush}"/>
+                                        <TextBlock Text="Commit (εικονική μνήμη)" Style="{StaticResource CardTitle}" TextTrimming="CharacterEllipsis"/>
+                                    </DockPanel>
                                     <TextBlock x:Name="CommitValue" Text="—" Style="{StaticResource CardValue}"/>
                                     <ProgressBar x:Name="CommitBar" Style="{StaticResource Bar}"/>
                                     <TextBlock x:Name="CommitSub" Text=" " Style="{StaticResource Muted}" Margin="0,6,0,0"/>
                                 </StackPanel>
-                            </Border>
+                            </Button>
                             <!-- RAM -->
-                            <Border Style="{StaticResource Card}" Margin="6">
+                            <Button Style="{StaticResource CardButton}" Margin="6" Click="Memory_Click"
+                                    ToolTip="Δες τις 10 εφαρμογές με την περισσότερη μνήμη">
                                 <StackPanel>
-                                    <TextBlock Text="Διαθέσιμη RAM" Style="{StaticResource CardTitle}"/>
+                                    <DockPanel>
+                                        <TextBlock DockPanel.Dock="Right" Text="Ποιες εφαρμογές ›" FontSize="12"
+                                                   Foreground="{StaticResource AccentBrush}"/>
+                                        <TextBlock Text="Διαθέσιμη RAM" Style="{StaticResource CardTitle}" TextTrimming="CharacterEllipsis"/>
+                                    </DockPanel>
                                     <TextBlock x:Name="RamValue" Text="—" Style="{StaticResource CardValue}"/>
                                     <ProgressBar x:Name="RamBar" Style="{StaticResource Bar}"/>
                                     <TextBlock x:Name="RamSub" Text=" " Style="{StaticResource Muted}" Margin="0,6,0,0"/>
                                 </StackPanel>
-                            </Border>
+                            </Button>
                             <!-- Nonpaged pool -->
                             <Border Style="{StaticResource Card}" Margin="6">
                                 <StackPanel>

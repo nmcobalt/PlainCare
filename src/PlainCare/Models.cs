@@ -44,6 +44,26 @@ public sealed record StartupEntry(
     bool Enabled,
     bool RequiresAdmin);
 
+/// <summary>
+/// One application in the "what fills the memory" list: every process of the same program, added up.
+/// CloseBlocked / RestartBlocked say why a button is off; null means the action is available.
+/// </summary>
+public sealed record MemoryApp(
+    string Key,               // exe path, or "name:xyz" when Windows hides the path
+    string Title,             // friendly name from the exe, e.g. "Brave Browser"
+    string ProcessName,
+    string? ExePath,
+    int ProcessCount,
+    long PrivateBytes,
+    int WindowCount,          // normal windows; 0 = background or tray
+    int HelperCount,          // other programs it started that a forced close ends too
+    string HelperSummary,     // e.g. "node ×6, python ×2"
+    string? CloseBlocked,
+    string? RestartBlocked);
+
+/// <summary>What is left of an app after it was asked to close.</summary>
+public sealed record MemoryAppLeft(int Processes, int Windows);
+
 /// <summary>A Windows process tree root the user may choose to end.</summary>
 public sealed record ProcessTreeInfo(
     int RootPid,

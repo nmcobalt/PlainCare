@@ -224,6 +224,12 @@ public partial class MainWindow : Window
 
     private async void HealthRefresh_Click(object sender, RoutedEventArgs e) => await RefreshHealthAsync(manual: true);
 
+    private async void Memory_Click(object sender, RoutedEventArgs e)
+    {
+        new MemoryWindow { Owner = this }.ShowDialog();
+        await RefreshHealthAsync(manual: false);
+    }
+
     private async Task RefreshHealthAsync(bool manual)
     {
         if (!manual && _healthRunning) return;

@@ -75,13 +75,14 @@ public static class ProcessTools
 
     // ---------------- Heavy process trees ----------------
 
-    private sealed class Node
+    internal sealed class Node
     {
         public int Pid;
         public int ParentPid;
         public string Name = "";
         public long Private;
         public DateTime? Start;
+        public int Session = -1;
         public readonly List<Node> Children = new();
         public Node? Parent;
     }
@@ -162,13 +163,17 @@ public static class ProcessTools
     /// </summary>
     internal static int KillTree(int rootPid)
     {
-        if (!BuildTree().TryGetValue(rootPid, out var root)) return 0;
+        return BuildTree().TryGetValue(rootPid, out var root) ? KillNodes(Flatten(root)) : 0;
+    }
 
+    /// <summary>Ends exactly these processes (never a protected one or this app); returns how many are still running.</summary>
+    internal static int KillNodes(IEnumerable<Node> nodes)
+    {
         // Open every process before ending any: an open handle also keeps its pid from being reused.
         var targets = new List<Process>();
         try
         {
-            foreach (var n in Flatten(root))
+            foreach (var n in nodes)
             {
                 if (n.Pid == Environment.ProcessId || IsProtected(n.Name)) continue;
                 Process? p = null;
@@ -200,7 +205,7 @@ public static class ProcessTools
         }
     }
 
-    private static bool IsProtected(string name) => Protected.Contains(name);
+    internal static bool IsProtected(string name) => Protected.Contains(name);
 
     private static IEnumerable<Node> Flatten(Node root)
     {
@@ -214,7 +219,7 @@ public static class ProcessTools
         }
     }
 
-    private static Dictionary<int, Node> BuildTree()
+    internal static Dictionary<int, Node> BuildTree()
     {
         var parents = Native.SnapshotProcesses().ToDictionary(e => e.Pid, e => e.ParentPid);
         var nodes = new Dictionary<int, Node>();
@@ -225,6 +230,7 @@ public static class ProcessTools
                 var n = new Node { Pid = p.Id, Name = p.ProcessName, ParentPid = parents.GetValueOrDefault(p.Id, -1) };
                 try { n.Private = p.PrivateMemorySize64; } catch { }
                 try { n.Start = p.StartTime; } catch { }
+                try { n.Session = p.SessionId; } catch { }
                 nodes[n.Pid] = n;
             }
         }

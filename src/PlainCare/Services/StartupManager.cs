@@ -40,8 +40,10 @@ public sealed class StartupManager
     };
 
     public static bool IsSecuritySoftware(StartupEntry e) =>
-        SecurityMarkers.Any(m => e.Name.Contains(m, StringComparison.OrdinalIgnoreCase)
-                              || e.Command.Contains(m, StringComparison.OrdinalIgnoreCase));
+        LooksLikeSecurity(e.Name) || LooksLikeSecurity(e.Command);
+
+    internal static bool LooksLikeSecurity(string text) =>
+        SecurityMarkers.Any(m => text.Contains(m, StringComparison.OrdinalIgnoreCase));
 
     private static SourceInfo Info(StartupSource source) => Sources.First(s => s.Source == source);
 

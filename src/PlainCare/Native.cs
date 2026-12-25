@@ -2,7 +2,7 @@ using System.Runtime.InteropServices;
 
 namespace PlainCare;
 
-/// <summary>Thin Win32 wrappers. Read-only except SHEmptyRecycleBin.</summary>
+/// <summary>Thin Win32 wrappers. Read-only except SHEmptyRecycleBin and AskToClose.</summary>
 internal static class Native
 {
     // ---------- System memory (psapi / kernel32) ----------
@@ -148,6 +148,138 @@ internal static class Native
         if (h == IntPtr.Zero) return 0;
         GetWindowThreadProcessId(h, out var pid);
         return (int)pid;
+    }
+
+    // ---------- Normal app windows ----------
+
+    private delegate bool EnumWindowsProc(IntPtr hWnd, IntPtr param);
+
+    [DllImport("user32.dll")]
+    private static extern bool EnumWindows(EnumWindowsProc callback, IntPtr param);
+
+    [DllImport("user32.dll")]
+    private static extern bool IsWindowVisible(IntPtr hWnd);
+
+    [DllImport("user32.dll")]
+    private static extern IntPtr GetWindow(IntPtr hWnd, uint command);
+
+    [DllImport("user32.dll", CharSet = CharSet.Unicode)]
+    private static extern int GetWindowTextLengthW(IntPtr hWnd);
+
+    [DllImport("user32.dll", CharSet = CharSet.Unicode)]
+    private static extern int GetClassNameW(IntPtr hWnd, System.Text.StringBuilder name, int max);
+
+    [DllImport("user32.dll", SetLastError = true)]
+    private static extern bool PostMessageW(IntPtr hWnd, uint message, IntPtr wParam, IntPtr lParam);
+
+    public readonly record struct AppWindow(IntPtr Handle, int Pid);
+
+    /// <summary>Visible, titled top-level windows. Console windows are left out: they belong to the terminal, not the program.</summary>
+    public static List<AppWindow> GetAppWindows()
+    {
+        const uint GW_OWNER = 4;
+        var list = new List<AppWindow>();
+        EnumWindows((h, _) =>
+        {
+            // A dialog has a visible owner. An app window kept off the taskbar has a hidden one, and counts.
+            var owner = GetWindow(h, GW_OWNER);
+            if (IsWindowVisible(h) && (owner == IntPtr.Zero || !IsWindowVisible(owner)) && GetWindowTextLengthW(h) > 0)
+            {
+                var cls = new System.Text.StringBuilder(64);
+                GetClassNameW(h, cls, cls.Capacity);
+                if (cls.ToString() != "ConsoleWindowClass")
+                {
+                    GetWindowThreadProcessId(h, out var pid);
+                    list.Add(new AppWindow(h, (int)pid));
+                }
+            }
+            return true;
+        }, IntPtr.Zero);
+        return list;
+    }
+
+    /// <summary>Same as pressing the window's X. The app may still ask the user to save.</summary>
+    public static bool AskToClose(IntPtr window)
+    {
+        const uint WM_CLOSE = 0x0010;
+        return PostMessageW(window, WM_CLOSE, IntPtr.Zero, IntPtr.Zero);
+    }
+
+    // ---------- What a process is, and whether we may end it ----------
+
+    [DllImport("kernel32.dll", SetLastError = true, CharSet = CharSet.Unicode)]
+    private static extern bool QueryFullProcessImageNameW(IntPtr process, uint flags, System.Text.StringBuilder path, ref int size);
+
+    [DllImport("kernel32.dll", CharSet = CharSet.Unicode)]
+    private static extern int GetApplicationUserModelId(IntPtr process, ref int length, System.Text.StringBuilder? id);
+
+    [DllImport("kernel32.dll", CharSet = CharSet.Unicode)]
+    private static extern int GetApplicationRestartSettings(IntPtr process, System.Text.StringBuilder? commandLine, ref int size, out int flags);
+
+    /// <summary>Full exe path, or null if Windows does not tell.</summary>
+    public static string? GetProcessPath(int pid) => WithProcess(pid, PROCESS_QUERY_LIMITED_INFORMATION, h =>
+    {
+        int size = 1024;
+        var path = new System.Text.StringBuilder(size);
+        return QueryFullProcessImageNameW(h, 0, path, ref size) ? path.ToString() : null;
+    });
+
+    /// <summary>The id a Microsoft Store (packaged) app is started with, or null for a normal exe.</summary>
+    public static string? GetAppUserModelId(int pid) => WithProcess(pid, PROCESS_QUERY_LIMITED_INFORMATION, h =>
+    {
+        int length = 512;
+        var id = new System.Text.StringBuilder(length);
+        return GetApplicationUserModelId(h, ref length, id) == 0 && id.Length > 0 ? id.ToString() : null;
+    });
+
+    /// <summary>
+    /// The arguments an app registered with Windows for its own restart (browsers use them to bring the tabs back), or null.
+    /// </summary>
+    public static string? GetRestartArguments(int pid) => WithProcess(pid, PROCESS_QUERY_INFORMATION | PROCESS_VM_READ, h =>
+    {
+        int size = 2048;
+        var args = new System.Text.StringBuilder(size);
+        return GetApplicationRestartSettings(h, args, ref size, out _) == 0 && args.Length > 0 ? args.ToString() : null;
+    });
+
+    /// <summary>True if Windows would let us end this process. Asks for the right only; ends nothing.</summary>
+    public static bool CanTerminate(int pid)
+    {
+        const uint PROCESS_TERMINATE = 0x0001;
+        var h = OpenProcess(PROCESS_TERMINATE, false, pid);
+        if (h == IntPtr.Zero) return Marshal.GetLastWin32Error() == 87; // ERROR_INVALID_PARAMETER: it has already ended
+        CloseHandle(h);
+        return true;
+    }
+
+    private static string? WithProcess(int pid, uint access, Func<IntPtr, string?> read)
+    {
+        var h = OpenProcess(access, false, pid);
+        if (h == IntPtr.Zero) return null;
+        try { return read(h); }
+        finally { CloseHandle(h); }
+    }
+
+    // ---------- Exe icons ----------
+
+    [DllImport("shell32.dll", CharSet = CharSet.Unicode)]
+    private static extern uint ExtractIconExW(string file, int index, out IntPtr large, IntPtr small, uint count);
+
+    [DllImport("user32.dll")]
+    private static extern bool DestroyIcon(IntPtr icon);
+
+    /// <summary>The exe's own icon, or null. Safe to use on any thread.</summary>
+    public static System.Windows.Media.ImageSource? GetExeIcon(string path)
+    {
+        if (ExtractIconExW(path, 0, out var icon, IntPtr.Zero, 1) == 0 || icon == IntPtr.Zero) return null;
+        try
+        {
+            var image = System.Windows.Interop.Imaging.CreateBitmapSourceFromHIcon(icon,
+                System.Windows.Int32Rect.Empty, System.Windows.Media.Imaging.BitmapSizeOptions.FromEmptyOptions());
+            image.Freeze();
+            return image;
+        }
+        finally { DestroyIcon(icon); }
     }
 
     // ---------- Listening TCP ports (iphlpapi) ----------

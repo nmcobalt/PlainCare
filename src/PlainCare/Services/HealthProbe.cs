@@ -113,7 +113,7 @@ public sealed class HealthProbe
             list.Add(new HealthWarning(
                 commit >= CommitCriticalPercent ? Severity.Critical : Severity.Warning,
                 $"Η δεσμευμένη μνήμη είναι στο {commit:0}% του ορίου.",
-                "Κλείσε εφαρμογές ή διεργασίες που δεν χρειάζεσαι (καρτέλα Ενέργειες)."));
+                "Πάτα την κάρτα της μνήμης για να δεις ποιες εφαρμογές τη γεμίζουν και να κλείσεις όσες δεν χρειάζεσαι."));
         }
 
         // Available physical RAM
@@ -123,7 +123,7 @@ public sealed class HealthProbe
             list.Add(new HealthWarning(
                 avail < AvailableCriticalPercent ? Severity.Critical : Severity.Warning,
                 $"Η διαθέσιμη μνήμη RAM είναι μόνο {avail:0}%.",
-                "Κλείσε εφαρμογές ή διεργασίες που δεν χρειάζεσαι (καρτέλα Ενέργειες)."));
+                "Πάτα την κάρτα της μνήμης για να δεις ποιες εφαρμογές τη γεμίζουν και να κλείσεις όσες δεν χρειάζεσαι."));
         }
 
         // Non-paged pool
